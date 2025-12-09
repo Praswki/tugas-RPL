@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kalkulator Pemasukan & Pengeluaran</title>
+<style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+        margin: 0;
+        background: #0f172a;
+        color: #f1f5f9;
+        padding: 30px;
+    }
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: #1e293b;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 0 25px rgba(0,0,0,0.3);
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .form-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 100px;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    input, select, button {
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+        font-size: 16px;
+    }
+    input { background: #334155; color: #fff; }
+    select { background: #334155; color: #fff; }
+    button {
+        background: #10b981;
+        color: #fff;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover { background: #0d9468; }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        background: #0f172a;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    th, td {
+        padding: 12px;
+        text-align: left;
+    }
+    th {
+        background: #1e293b;
+    }
+    tr:nth-child(even) {
+        background: #162132;
+    }
+    .summary-box {
+        margin-top: 25px;
+        padding: 20px;
+        background: #1e293b;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .income { color: #22c55e; }
+    .expense { color: #ef4444; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Kalkulator Pemasukan & Pengeluaran</h1>
+
+    <div class="form-box">
+        <input type="text" id="desc" placeholder="Deskripsi" />
+        <input type="number" id="amount" placeholder="Jumlah" />
+        <select id="type">
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+        </select>
+        <button onclick="addData()">Tambah</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Deskripsi</th>
+                <th>Jenis</th>
+                <th>Jumlah</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+
+    <div class="summary-box">
+        <div>Total Pemasukan: <span class="income" id="total-income">0</span></div>
+        <div>Total Pengeluaran: <span class="expense" id="total-expense">0</span></div>
+        <div>Saldo Akhir: <span id="balance">0</span></div>
+    </div>
+</div>
+
+<script>
+    let dataList = [];
+
+    function addData() {
+        const desc = document.getElementById('desc').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+        const type = document.getElementById('type').value;
+
+        if (!desc || !amount) {
+            alert('Isi deskripsi dan jumlah dengan benar!');
+            return;
+        }
+
+        dataList.push({ desc, amount, type });
+        renderTable();
+        clearForm();
+    }
+
+    function clearForm() {
+        document.getElementById('desc').value = '';
+        document.getElementById('amount').value = '';
+        document.getElementById('type').value = 'income';
+    }
+
+    function deleteData(index) {
+        dataList.splice(index, 1);
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+
+        let totalIncome = 0,
+            totalExpense = 0;
+
+        dataList.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.desc}</td>
+                <td>${item.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</td>
+                <td>${item.amount}</td>
+                <td><button style="background:#ef4444;padding:6px 10px;border-radius:6px;color:#fff;cursor:pointer" onclick="deleteData(${index})">Hapus</button></td>
+            `;
+            tbody.appendChild(row);
+
+            if (item.type === 'income') totalIncome += item.amount;
+            else totalExpense += item.amount;
+        });
+
+        document.getElementById('total-income').textContent = totalIncome;
+        document.getElementById('total-expense').textContent = totalExpense;
+        document.getElementById('balance').textContent = totalIncome - totalExpense;
+    }
+</script>
+
+</body>
+</html>
